@@ -1,0 +1,23 @@
+improt {request} from '@/utils/request'
+import type { Category,DayTier,Product }from '@/types/rental'
+
+//引入
+
+export function getCategories():Promise<Category[]>{
+return request<Category[]({ url:'/app/catalog/categories' ,method:'GET',showError:false})
+}
+
+接口函数过程：你调它，它就去后端拿分类列表给你
+调用：const list = await getCategories()
+过程：
+1.调 getCategories()
+2.函数里执行 request({ url: '/app/catalog/categories', method: 'GET' })
+3.request 向后端发了一个 HTTP 请求：GET http://后端地址/app/catalog/categories
+4.后端 CatalogController.categories() 接住
+5.后端调 CatalogService.categories() 查数据库
+6.数据库返回分类数据
+7.后端把数据转成 JSON 发回来
+8.request 拿到 JSON，返回
+9.await 等结果，list 就是分类数组
+
+url:请求地址   method:get(get请求)    
