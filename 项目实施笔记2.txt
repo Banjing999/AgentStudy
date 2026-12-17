@@ -1,0 +1,60 @@
+1.用户端、商家端、管理端三个不同界面的不同功能是怎么实现的呢？
+
+不同的用户登录会有不同的role验证，api接口不同，最后话要验证看到的内容，共用一张数据表。但是把这些代码全放在前端界面会让信息容易暴露，而且后期的代码管理不方便，所以我现在的想法是：“用户端”“商家端”放在一起，“管理端”再做？需要考量考量。。。
+
+2. async: 边工作边继续跑，异步函数(遇到慢操作，不傻等，先挂起，去干别的；等它好了再回来处理)
+  
+async asd(){
+	const qwe = await this,prisma cateagory.findMany({
+ordearBy:{sort:'ace;})}
+return qwe.map((item)=>({id: item.id,name: item.name}))}
+
+service文件里面定义方法，controller里面调用，controller里面用api接口和前端的请求连接上，前端发出数据请求，controller调用service里面的方法拿到数据库的数据，返回给前端。
+
+class是类，里面有很多async定义的异步函数，一个service类=一个业务模块，里面的async方法是这个模块的一种操作，放在一起方便查找维护。
+
+async dayTiers(){
+ 	const rows = await this.prisma.dayTier,findMany({
+orderBy:{sort:'asc'}})
+	return rows.map((item)=>({id:item,lable:item.lable,
+minDays:item.minDays,
+maxDays:item.maxDays
+})}
+
+
+async products(categoryId?: string) {
+		const rows = await this.prisma.product.findMany({
+			where: categoryId ? { categoryId } : {},
+			orderBy: { sort: 'asc' },
+			include: {
+				dayPrices: { orderBy: { tier: { sort: 'asc' } } }
+			}
+		})
+		return rows.map((item) => ({
+			id: item.id,
+			categoryId: item.categoryId,
+			name: item.name,
+			spec: item.spec,
+			unit: item.unit,
+			iconText: item.iconText,
+			deposit: Number(item.deposit),
+			minRentDays: item.minRentDays,
+			dayPrices: item.dayPrices.map((dp) => ({
+				tierId: dp.tierId,
+				price: Number(dp.price)
+			}))
+		}))
+
+
+products：方法名，你起的，意思是“查商品列表”
+categoryId?: string：可选参数，? 表示可以不传
+不传就是查全部商品；传了就是查某个分类下的商品
+
+where: categoryId ? { categoryId } : {}, 三元表达式
+categoryId 有值 → where: { categoryId }，只查这个分类的商品
+categoryId 没值 → where: {}，空条件 = 查全部
+
+include: {
+  dayPrices: { orderBy: { tier: { sort: 'asc' } } }
+}
+关联查询，查商品的同时，把关联的 dayPrices（日价格）也一起查出来，塞进每个商品对象里。
