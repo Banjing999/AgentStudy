@@ -1,0 +1,28 @@
+export    把这个模板“公开”，别的文件可以 import 来用
+interface Category	定义一个叫 Category 的模板（类目）
+interface（接口/类型）	描述数据的形状：有哪些字段、各是什么类型	❌ 编译后消失，纯编译期检查
+id: string	类目编号，必须是文字（字符串）
+
+TYPE文件夹是数据类型仓库，api文件里面的数据照着这个模板规范数据。
+
+大多时间type和api文件夹一起出现，没有type，api返回类型就是any,没有api,没有数据
+
+配合过程：
+	// api/catalog.ts
+import { Category, Product } from '@/type/rental'   // 领模板
+
+export function getProducts(): Promise<Product[]> {  // 用模板标返回类型
+  return request('/app/catalog/products')
+}
+
+const filteredProducts = computed(():product[]=>{
+ reeturn products.value.filter((item)=>item.categoryID===activeCategoryID.value)
+})
+
+const filterProducts = computed(():product[]=>{
+	teturn products.vlaue.filter(item)=>item.categoryID===activeCategory.vale)
+})
+
+const filterProdycts = computed(():product[]=>{
+	return products.value.filter(item)=> item.categoryID===activeCategory.value}
+})
