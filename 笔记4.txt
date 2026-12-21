@@ -1,0 +1,36 @@
+v-for 是 Vue 里循环渲染的指令：把一个数组挨个拿出来，每项渲染一份元素。
+item in categories	遍历 categories 数组，当前项叫 item
+key="item.id"	必须写，给每项唯一标识，Vue 靠它高效更新
+：
+<template>
+  <view v-for="item in categories" :key="item.id">
+    {{ item.name }}
+  </view>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+const categories = ref([
+  { id: 1, name: '手机' },
+  { id: 2, name: '电脑' },
+  { id: 3, name: '家电' }
+])
+</script>
+
+前端 api 层负责"把请求发出去"，后端 Controller 负责"认领请求"，Service 负责"处理业务"，Prisma 负责"跟数据库说话"，数据库负责"存数据"。
+
+数据的改动方法：
+1.种子脚本：## 种子脚本对话关键点总结
+### 1. 它是什么
+- `seed.ts` 是一段普通的数据导入脚本， 不在后端服务运行时执行 。
+- 数据直接写在代码的数组里（4 个类目 / 4 个天数档 / 4 个物资 / 公开配置 / 演示账号）。
+- 通过`new PrismaClient()` 读取`DATABASE_URL` 连接 MySQL。
+### 2. 怎么用
+- 手动执行`npm run seed` （实际是`tsx prisma/seed.ts` ）。
+- 不是编译时自动写入数据库 ，`build` 不碰数据库。
+- 前提：先`migrate` 建好表，再`seed` 灌数据。
+单项关系。
+
+
+#e5e6eb   #f5f6f8
+正在修改我的首页一级目录和模块。
