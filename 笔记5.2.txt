@@ -1,0 +1,244 @@
+`@Injectable()` 负责声明“这个类可以交给 NestJS 管理和注入”，`@Module()` 负责组织“这个模块里有哪些控制器和服务”。    配合关系
+
+老师，我已经弄好了，你帮我看看，我有点不太熟练。
+
+11:30
+
+TRAE
+
+任务耗时 1m 13s
+
+思考过程
+
+不熟悉很正常，我们先看你实际写出来的代码。我只做检查和提问，不会直接修改。
+
+已读取 2 个文件
+
+先给你结论： 骨架已经写对了，核心思路是正确的。 你现在只是还不熟悉语法和项目约定，不是不会。
+
+## 你写对的地方
+在 order-detail.service.ts 中，你已经完成：
+
+- 正确导入`Injectable` 。
+- 正确使用`@Injectable()` 装饰器。
+- 正确导出`OrderDetailService` 类。
+- 在构造函数中声明了`PrismaService` 。
+- 使用了`private` ，这已经是 TypeScript 的依赖注入简写。
+特别是这一段：
+
+constructor(private prismaService: PrismaService) {}
+
+这里的`private` 不只是限制访问，它还会让 TypeScript 自动完成两件事：
+
+1. 在类中声明一个`prismaService` 成员。
+2. 把构造函数收到的值保存到这个成员中。
+所以构造函数内部不需要再手动赋值，空着是正常的。
+
+## 建议你亲手调整三个地方
+### 1. 统一属性名称
+你写的是：
+
+prismaService
+
+我们之前约定的是：
+
+prisma
+
+这不是语法错误。如果保留`prismaService` ，后面就要写`this.prismaService` ；如果改成`prisma` ，后面就写`this.prisma` 。
+
+建议与项目其他 Service 保持一致，改成`prisma` 。
+
+### 2. 给注入属性加上 readonly
+目前属性只有`private` 。建议再加上`readonly` ，表示：
+ 这个 Prisma 实例在构造完成后，不允许被重新替换成另一个实例。
+请你自己思考关键词顺序，并试着补上，不需要改动构造函数内部。
+
+### 3. 统一导入路径
+你写的是：
+
+import { PrismaService } from 'src/prisma/prisma.service'
+
+这个路径在当前项目中可以解析，因为 tsconfig.json 配置了`baseUrl: "./"` ，所以 它不是错误 。
+
+不过订单模块的其他 Service 使用相对路径。建议你参考 order-list.service.ts ，改成相同风格，保持项目一致。
+
+## 暂时不用纠结格式
+空格、缩进和空构造函数是否写成一行，都不会影响当前功能。我们先把依赖注入理解清楚，格式最后统一即可。
+
+请你亲手完成这三处小调整：
+
+- `prismaService` 改为`prisma` 。
+- 补上`readonly` 。
+- 导入路径与订单模块其他 Service 保持一致。
+完成后把第 6 行发给我即可。下一步我会问你一个问题： 为什么`OrderDetailService` 写好了，控制器还不能直接使用它？
+
+本次总结：你的 Service 骨架和`private` 注入写法是正确的。接下来只需统一属性名、补充`readonly` 、统一导入路径；本次老师没有修改你的代码。
+
+order-detail.service.ts 1 - 9
+
+13:22
+
+TRAE
+
+任务耗时 47s
+
+你选中的代码片段里，三处调整都已经完成正确：
+
+- 导入路径改成了`../../prisma/prisma.service` 。
+- 属性名改成了`prisma` 。
+- 保留了`private` ，并补上了`readonly` 。
+不过有一个细节： 你选中的片段与当前磁盘读取结果不一致。 磁盘读取到的第 2 行仍然是：
+
+import { PrismaService } from 'src/prisma/prisma.service'
+
+这通常说明编辑器里的修改还没有保存。请先按`Ctrl + S` ，保存后再继续。
+
+## 回答上一步留下的问题
+为什么`OrderDetailService` 写好了，控制器还不能直接使用？
+
+因为：
+ `@Injectable()` 只是告诉 NestJS：“这个类支持依赖注入”，并不会自动把它注册到订单模块中。
+还需要经过两步：
+
+1. 在`OrderModule` 的`providers` 中注册 Service。
+2. 在控制器的构造函数中声明需要这个 Service。
+NestJS 才能建立这样的关系：
+
+OrderModule 创建并管理 OrderDetailService
+→ OrderController 提出依赖需求
+→ NestJS 将 Service 实例注入控制器
+
+## 第 2 个小任务：注册 Service
+请你打开 order.module.ts ，亲手完成两处修改：
+
+1. 参考`OrderListService` 的导入方式，导入你自己的`OrderDetailService` 。
+2. 在`providers` 数组中登记`OrderDetailService` ，可以放在`OrderListService` 后面。
+暂时不要修改控制器，也不要写查询方法。 我们只练习“模块注册”这一步。
+
+完成后把你修改的 order.module.ts 发给我检查。
+
+本次总结：你选中的 Service 代码已经改对，但请确认文件已保存。接下来的小任务是把`OrderDetailService` 导入订单模块并加入`providers` ，理解 NestJS 的模块注册与依赖注入。
+
+order.module.ts 9 - 19 是什么,我改完了
+
+13:33
+
+TRAE
+
+任务耗时 58s
+
+没关系，这里有两个小误会，我们拆开看。
+
+## 1. #L9-19 是什么？
+它只是 代码位置标记 ：
+
+order.module.ts#L9-19
+                 ↑
+             第 9～19 行
+
+老师发送它是为了让你点击后能定位到对应代码， 不需要把`#L9-19` 写进代码里 。
+
+## 2. 你选中的这段是什么？
+
+@Module({
+  controllers: [OrderController],
+  providers: [
+    OrderService,
+    OrderCreateService,
+    OrderListService,
+    StoreMatchingService,
+    DistanceService
+  ]
+})
+export class OrderModule {}
+
+这是订单模块的注册配置：
+
+- `@Module()` ：告诉 NestJS，下面这个类是一个模块。
+- `controllers` ：注册该模块包含的控制器。
+- `providers` ：注册该模块包含的服务。
+- `OrderModule` ：订单模块本身的类名。
+我们的任务只是在现有`providers` 数组中增加`OrderDetailService` ， 不需要再创建一个`OrderDetailModule` 。
+
+## 3. 当前文件的实际情况
+我刚读取到的已保存文件仍然是原来的内容：
+
+- 没有导入`OrderDetailService` 。
+- `providers` 中也没有`OrderDetailService` 。
+但 IDE 当前位置显示你写了`OrderDetailModule` ，说明你很可能在编辑器中新增了一个模块，而且还没有保存。这个方向需要调整一下。
+
+请你先不要保存新模块，按下面的任务修改：
+
+### 第一处：文件顶部增加导入
+参考上面几个 Service 的导入语句，导入当前目录下的`order-detail.service` ，导入名称是：
+
+OrderDetailService
+
+### 第二处：现有 providers 中增加一项
+放在：
+
+OrderListService
+
+后面，增加：
+
+OrderDetailService
+
+注意末尾的英文逗号。
+
+### 不需要做的内容
+- 不新增`OrderDetailModule` 。
+- 不新增第二个`@Module()` 。
+- 不修改`controllers` 。
+- 不复制`#L9-19` 。
+修改并保存后，把 整个`order.module.ts` 文件内容 发给我，我会继续只读检查。
+
+本次总结：`#L9-19` 只是代码行号链接；这次只需要在现有订单模块中导入并注册`OrderDetailService` ，不需要新建`OrderDetailModule` 。当前磁盘中的文件尚未体现这些修改，老师也没有改动你的代码。
+
+ok了，injiectable和module是什么关系？
+
+13:36
+
+TRAE
+
+思考过程
+
+一句话理解：
+ `@Injectable()` 负责声明“这个类可以交给 NestJS 管理和注入”，`@Module()` 负责组织“这个模块里有哪些控制器和服务”。
+它们不是父子关系，也不是互相替代，而是 配合关系 。
+
+## 1. @Injectable()：标记可注入的类
+你在 order-detail.service.ts 写了：
+
+@Injectable()
+export class OrderDetailService {
+  constructor(private readonly prisma: PrismaService) {}
+}
+
+它的作用是告诉 NestJS：
+
+- `OrderDetailService` 是一个可以由 NestJS 创建和管理的类。
+- 创建它时，需要处理构造函数里的依赖。
+- 当前它需要一个`PrismaService` 实例。
+可以把它理解为： 这个类具备被依赖注入容器管理的资格。
+
+但要注意：
+ 只写`@Injectable()` ，不代表其他类已经能够使用它。
+## 2. @Module()：组织模块成员
+你在 order.module.ts 中看到的是：
+
+@Module({
+  controllers: [OrderController],
+  providers: [
+    OrderService,
+    OrderCreateService,
+    OrderListService,
+    OrderDetailService
+  ]
+})
+
+这里不同数组负责不同内容：
+
+- `controllers` ：接收请求，例如订单列表、订单详情接口。
+- `providers` ：处理业务，例如查询、计算、数据库操作。
+把`OrderDetailService` 放进`providers` ，相当于告诉 NestJS：
+ 创建订单模块时，也请创建并管理这个 Service。
