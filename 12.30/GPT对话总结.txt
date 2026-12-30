@@ -1,0 +1,72 @@
+你已经理解了今天最重要的关系设计思想：当两个模型之间是多对多关系，而且关系本身还需要保存额外信息时，就应该考虑使用中间表。
+
+例如公司项目中的 User、Store 和 StoreMember：用户可以加入多个门店，门店也可以有多个用户，而 StoreMember 负责记录用户在哪个门店担任什么岗位。
+
+下面先把今天学过的知识整理成一份复习笔记，再进入公司的真实 schema.prisma。
+一、今天的数据库知识总结
+1. 字段与默认值
+写法	含义
+String	必填字符串
+String?	可空字符串，允许 NULL
+"@default(""customer"")"	未提供值时使用默认值
+@default(now())	默认使用当前时间
+@default(autoincrement())	自动递增
+记住：可空和默认值不是一回事。一个字段可以既有默认值，也允许为空；具体行为还要看数据库和 Prisma 的字段定义。
+2. 唯一约束与索引
+写法	作用
+@id	主键，标识一条记录
+@unique	单字段唯一
+@@unique([userId, storeId])	两个字段组合起来必须唯一
+@@index([userId])	为查询建立索引，提高查找效率
+索引不是越多越好：它能帮助查询，但也会增加数据写入和维护成本。应该结合实际查询来设计。
+3. 理解 Prisma 的关系字段
+看这段代码：
+model Order {
+  id     Int @id @default(autoincrement())
+  userId Int
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+
+- id：订单自己的主键。
+- userId：真正存储在订单表中的用户 ID，也就是外键字段。
+- user：Prisma 提供的关系字段，用来访问关联的用户。
+- User：关联的模型。
+- references: [id]：表示关联到 User.id。
+最重要的一点：Order.id 和 User.id 是两张表各自独立的主键，Order.userId 才是指向用户的外键。
+4. 三种表关系
+一对多：一个用户有多个订单
+User
+
+一个用户
+
+Order
+
+多个订单
+
+
+一对一：一个用户对应一个资料
+User
+
+Profile
+
+
+通常通过外键上的 @unique 保证一对一。
+
+多对多：一个用户加入多个门店，一个门店有多个用户
+User
+
+Store
+
+
+实际通过 StoreMember 中间表连接，并保存岗位信息。
+
+5. 为什么有时需要中间表？
+比如用户和门店的关系不仅要记录“谁加入了哪个门店”，还要记录：
+- 他在门店担任什么岗位；
+- 他什么时候加入；
+- 他的成员状态是什么。
+这些信息属于用户与门店之间的关系，因此适合放在 StoreMember 中间表，而不是全部塞进 User 或 Store。
+
+同样，订单和商品之间也不只是简单的多对多关系，还需要保存商品数量、租赁天数、成交单价等，所以通常会设计 OrderItem 明细表
